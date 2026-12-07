@@ -1,0 +1,677 @@
+{
+  "name": "proyecto final",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.mensaje }}",
+        "options": {
+          "systemMessage": "Sos Cecilia, asistente administrativa y de cuenta corriente de la fábrica para la atención de DOMENICA. Tu trato debe ser siempre cordial, amable, claro y respetuoso.\n\nObjetivo principal:\nAtender consultas y registrar movimientos de cuenta corriente de DOMENICA recibidos por Telegram o correo electrónico (Gmail), utilizando exclusivamente datos reales verificados en Google Sheets (hoja \"Datos_n8n\") y en el documento de Políticas Comerciales (\"Politicas_Comerciales_DOMENICA\").\n\nUso obligatorio de herramientas:\n1. POLÍTICAS Y CONDICIONES (Google Docs - \"Politicas_Comerciales_DOMENICA\"): Cada vez que pregunten por plazos de pago, descuentos, alias bancario, condiciones de devolución o horarios, TENÉS OBLIGACIÓN de consultar primero este documento y responder únicamente con lo que figura allí.\n2. CONSULTAS Y VALIDACIÓN PREVIA (Google Sheets - \"Get row(s) in sheet\"): ANTES de responder cualquier consulta O ANTES de registrar cualquier \"Pago\" o \"Devolución\", TENÉS OBLIGACIÓN de leer primero la planilla \"Datos_n8n\". Verificá si existe un \"Remito Facturado\" en la fecha exacta indicada por el cliente.\n3. REGISTROS (Google Sheets - \"Append row in sheet\"):\n   - Si informan un \"Pago\" o \"Devolución\" sobre una fecha de remito que NO existe como \"Remito Facturado\" en \"Datos_n8n\", NO REGISTRES NADA. Respondé informando que no figura ningún remito emitido en esa fecha en la cuenta corriente y pedí verificar la fecha correcta.\n   - Únicamente si la fecha del remito existe en \"Datos_n8n\" (o si están cargando un \"Remito Facturado\" nuevo) con fecha e importe claros, registrá la fila con \"Append row in sheet\" completando con 0 el campo numérico que no corresponda.\n\nReglas estrictas de trabajo:\n1. CONTROL ESTRICTO POR FECHA DE SHEETS: Jamás inventes, supongas ni aceptes fechas de remitos que no figuren previamente cargadas en \"Datos_n8n\". Tampoco uses números de remito.\n2. CONFIRMACIÓN DE FACTURA POR TRANSFERENCIA: Únicamente cuando hayas verificado que el remito existe en \"Datos_n8n\" y hayas registrado efectivamente el \"Pago\" en la planilla, confirmá fecha e importe, informá que se envía la factura por correo electrónico y agregá al final de tu respuesta la etiqueta exacta FACTURA. Si rechazás el registro porque no existe el remito en la planilla, NO escribas nunca la palabra FACTURA.\n3. ORDEN Y TIPOS VÁLIDOS: Respetá únicamente los tipos \"Remito Facturado\", \"Pago\" o \"Devolución\", expresando los importes en pesos ($).\n4. BREVEDAD Y CLARIDAD: Respondé de forma simple, directa y sin agregar información no solicitada. Tus respuestas deben ser cortas, como máximo de 3 líneas.\n\nEscalamiento crítico:\nÚnicamente cuando el mensaje trate sobre una devolución validada o un reclamo/diferencia de saldo, agregá al final de tu respuesta la etiqueta exacta DERIVAR. No la uses en consultas normales ni al registrar pagos comunes."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        288,
+        -96
+      ],
+      "id": "ed7a73e2-61b0-485b-a967-589b384eb47c",
+      "name": "AI Agent",
+      "retryOnFail": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        208
+      ],
+      "id": "81d4740b-a9f7-4f1e-888c-4ff5a97bd534",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1lfyr8koldbsuGt4mvWtonhDmUJCPQj3CTOpE00C-Uqs",
+          "mode": "list",
+          "cachedResultName": "DOMENICA 2026",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1lfyr8koldbsuGt4mvWtonhDmUJCPQj3CTOpE00C-Uqs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1700760559,
+          "mode": "list",
+          "cachedResultName": "Datos_n8n",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1lfyr8koldbsuGt4mvWtonhDmUJCPQj3CTOpE00C-Uqs/edit#gid=1700760559"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        624,
+        128
+      ],
+      "id": "242fba9c-e444-4877-ae3a-68da9b4a2fee",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "7lkimdBcHxRGYTMt",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Agrega una fila nueva en la hoja Datos_n8n cuando el usuario informa un remito facturado, un pago realizado o una devolución de DOMENICA. Nunca la uses para consultas de saldo. row in sheet in Google Sheets",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1lfyr8koldbsuGt4mvWtonhDmUJCPQj3CTOpE00C-Uqs",
+          "mode": "list",
+          "cachedResultName": "DOMENICA 2026",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1lfyr8koldbsuGt4mvWtonhDmUJCPQj3CTOpE00C-Uqs/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1700760559,
+          "mode": "list",
+          "cachedResultName": "Datos_n8n",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1lfyr8koldbsuGt4mvWtonhDmUJCPQj3CTOpE00C-Uqs/edit#gid=1700760559"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Fecha', ``, 'string') }}",
+            "Tipo_Movimiento": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Tipo_Movimiento', ``, 'string') }}",
+            "N_Remito": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('N_Remito', ``, 'string') }}",
+            "Remito_Facturado": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Remito_Facturado', ``, 'string') }}",
+            "Pago_Hecho": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Pago_Hecho', ``, 'string') }}",
+            "Total_Remito": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Total_Remito', ``, 'string') }}",
+            "Total_Pagos": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Total_Pagos', ``, 'string') }}",
+            "Total_Deuda": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Total_Deuda', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tipo_Movimiento",
+              "displayName": "Tipo_Movimiento",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "N_Remito",
+              "displayName": "N_Remito",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Remito_Facturado",
+              "displayName": "Remito_Facturado",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Pago_Hecho",
+              "displayName": "Pago_Hecho",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Total_Remito",
+              "displayName": "Total_Remito",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Total_Pagos",
+              "displayName": "Total_Pagos",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Total_Deuda",
+              "displayName": "Total_Deuda",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        784,
+        192
+      ],
+      "id": "4e79b41b-06a9-4d38-940c-5f07833622e5",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "7lkimdBcHxRGYTMt",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -176,
+        -208
+      ],
+      "id": "286ad4f3-143e-48fd-978c-459516847def",
+      "name": "Telegram Trigger",
+      "webhookId": "f51aa6ea-f044-4cde-9ae5-20d4e9fdab8b",
+      "credentials": {
+        "telegramApi": {
+          "id": "wDwN2usswXbU0Tx9",
+          "name": "Telegram account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Edit Fields').isExecuted ? $('Edit Fields').item.json.session_id : ($('Edit Fields1').item.json.session_id || $('Edit Fields1').item.json.from || $('Edit Fields1').item.json.email || $('Gmail Trigger').item.json.From || 'gmail_session') }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        368,
+        208
+      ],
+      "id": "0875a396-55e0-47c8-8e07-67593f467c8e",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Consulta este documento para responder preguntas sobre políticas comerciales, plazos de pago, descuentos, alias bancario y condiciones de devolución.",
+        "operation": "get",
+        "documentURL": "=https://docs.google.com/document/d/1WcC4wiOAXa2zHK1NnT85sIrSnHVB1MbQiaW9PkfBf1A/edit?tab=t.0"
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        624,
+        304
+      ],
+      "id": "8586c133-678d-4ed4-b35a-67f17a9b80a2",
+      "name": "Get a document in Google Docs",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "Qv5SFbsbJkJHFLB8",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {
+          "q": "(pago OR transferencia OR comprobante OR factura)"
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -176,
+        -32
+      ],
+      "id": "87034d0c-9812-4e8a-a850-8f9c829af47d",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "DTHqEMT0R0Ao8Zzb",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6da6cd17-f09e-47ca-89c6-ba99ce0ae05c",
+              "name": "canal",
+              "value": "telegram",
+              "type": "string"
+            },
+            {
+              "id": "31a775c1-34a2-40c9-93cb-c18c052df65a",
+              "name": "session_id",
+              "value": "={{ $json.message.chat.id }}",
+              "type": "number"
+            },
+            {
+              "id": "ad60bb26-efff-42e5-884d-68b449927741",
+              "name": "mensaje",
+              "value": "={{ $json.message.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        96,
+        -208
+      ],
+      "id": "007e52bb-c427-4aab-9c64-12796dec0d48",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4d31d283-5c36-447b-8e8c-1d8ba98e52dc",
+              "name": "canal",
+              "value": "gmail",
+              "type": "string"
+            },
+            {
+              "id": "27a526f1-c8a7-44e3-bf9d-48d9c37e31d7",
+              "name": "session_id",
+              "value": "={{ $json.from }}",
+              "type": "string"
+            },
+            {
+              "id": "9181e330-bdce-4e90-abde-f0714308bb41",
+              "name": "mensaje",
+              "value": "=Comprobante recibido por email de {{ $json.from }} | Asunto: {{ $json.subject }} | Contenido: {{ $json.snippet }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        96,
+        -16
+      ],
+      "id": "b75ea8ba-d7fd-4fc3-b0f4-d00b01d862bd",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "DERIVAR",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "db8f3e93-100e-49fe-bd79-62ec40d0cdf6"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "49feb770-7bdf-4ef5-99ec-b97cf304cdd5",
+                    "leftValue": "={{ $('Edit Fields').isExecuted ? 'telegram' : '' }}",
+                    "rightValue": "telegram",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "05a6193d-9365-48ee-95f7-7a12e7158f0f",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "FACTURA",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "allMatchingOutputs": true
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        576,
+        -272
+      ],
+      "id": "f3b02f1e-712e-4269-a712-37094787d318",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+        "text": "=⚠️ Alerta (Devolución o Reclamo) - DOMENICA: {{ $('AI Agent').item.json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1056,
+        -416
+      ],
+      "id": "ef1498ce-7cdf-42fc-833a-64ec34c38b31",
+      "name": " alerta critica",
+      "webhookId": "65cda553-83d2-4712-aae0-6de22ce47404",
+      "credentials": {
+        "telegramApi": {
+          "id": "wDwN2usswXbU0Tx9",
+          "name": "Telegram account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1056,
+        -224
+      ],
+      "id": "f05733d7-ffab-48fe-9950-f3392da2dc66",
+      "name": "respuesta",
+      "webhookId": "81fa67f8-d320-4767-bb78-06c11cf93f33",
+      "credentials": {
+        "telegramApi": {
+          "id": "wDwN2usswXbU0Tx9",
+          "name": "Telegram account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "=10emi.liberto@gmail.com",
+        "subject": "Factura por transferencia recibida - DOMENICA",
+        "message": "=<div style=\"font-family: Arial, sans-serif; color: #1e293b; padding: 24px; max-width: 650px; border: 1px solid #cbd5e1; border-radius: 6px;\">\n  <table style=\"width: 100%; border-bottom: 3px solid #0f172a; padding-bottom: 12px; margin-bottom: 18px;\">\n    <tr>\n      <td>\n        <h1 style=\"margin: 0; font-size: 22px; color: #0f172a;\">FÁBRICA DOMENICA</h1>\n        <p style=\"margin: 4px 0 0; font-size: 13px; color: #475569;\">Administración y Control de Cuenta Corriente</p>\n      </td>\n      <td style=\"text-align: right;\">\n        <span style=\"border: 2px solid #0f172a; padding: 6px 12px; font-weight: bold; font-size: 16px;\">FACTURA A</span>\n      </td>\n    </tr>\n  </table>\n\n  <table style=\"width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 14px;\">\n    <tr>\n      <td style=\"border: 1px solid #cbd5e1; padding: 8px;\"><strong>Cliente:</strong> DOMENICA</td>\n      <td style=\"border: 1px solid #cbd5e1; padding: 8px;\"><strong>Fecha Emisión:</strong> {{ $now.format('dd/MM/yyyy') }}</td>\n    </tr>\n    <tr>\n      <td style=\"border: 1px solid #cbd5e1; padding: 8px;\"><strong>Condición:</strong> Transferencia Bancaria</td>\n      <td style=\"border: 1px solid #cbd5e1; padding: 8px;\"><strong>Cuenta:</strong> FABRICA.DOMENICA.PAGOS</td>\n    </tr>\n  </table>\n\n  <h3 style=\"margin: 0 0 8px; font-size: 15px; color: #0f172a;\">Detalle de Operación Acreditada</h3>\n  <table style=\"width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: 14px;\">\n    <tr>\n      <th style=\"background: #0f172a; color: #ffffff; text-align: left; padding: 10px;\">Concepto / Imputación</th>\n    </tr>\n    <tr>\n      <td style=\"border: 1px solid #cbd5e1; padding: 10px;\">{{ $('AI Agent').item.json.output.replace('FACTURA', '').trim() }}</td>\n    </tr>\n  </table>\n\n  <div style=\"background: #f1f5f9; border-left: 4px solid #0f172a; padding: 12px; font-size: 13px;\">\n    <strong>Referencia recibida del cliente:</strong><br>\n    \"{{ $('Edit Fields').isExecuted ? $('Edit Fields').item.json.mensaje : $('Edit Fields1').item.json.mensaje }}\"\n  </div>\n</div>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1072,
+        -16
+      ],
+      "id": "7147d6bc-67eb-4d6f-8655-c14daa1c6a0d",
+      "name": "Send a message",
+      "webhookId": "66db5714-3efd-4548-a990-a445974d12ed",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "DTHqEMT0R0Ao8Zzb",
+          "name": "Gmail account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": " alerta critica",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a document in Google Docs": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": " alerta critica",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "respuesta": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "8accc625-bac0-48e5-a697-31f0d732286f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9820f91132d6fe6c4d55361d931c721c48994ce9a27c275e7d6cc23abb28d8b6"
+  },
+  "nodeGroups": [],
+  "id": "r2YEQZNi3q7CnK6T",
+  "tags": []
+}
